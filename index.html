@@ -692,21 +692,21 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">يمكنك تعديل نسبة أي شهر بشكل مستقل (مثلاً +25% لحملة خاصة أو -10% لإجازة) مع تحديث فوري للرسوم والربحية ومونت كارلو.</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap no-print">
-                        <button id="btnResetMonthlyOverrides" onclick="resetMonthlyOverrides()" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 text-xs font-bold transition cursor-pointer">
-                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                            إعادة ضبط التخصيص الشهري
-                        </button>
-                        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
-                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            تحميل الجدول والتوصيات (Excel)
-                        </button>
+                            <button id="btnResetMonthlyOverrides" onclick="resetMonthlyOverrides()" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 text-xs font-bold transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                إعادة ضبط التخصيص الشهري
+                            </button>
+                            <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                تحميل الجدول والتوصيات (Excel)
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Automatic Quarterly Rollup Strip (Q1 - Q4 Executive View) -->
-                <div id="quarterlyRollupStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
+                    <!-- Automatic Quarterly Rollup Strip (Q1 - Q4 Executive View) -->
+                    <div id="quarterlyRollupStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
 
-                <div class="overflow-x-auto">
+                    <div class="overflow-x-auto">
                         <table class="w-full text-xs sm:text-sm text-right">
                             <thead>
                                 <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">
@@ -2815,6 +2815,8 @@
                 ]
             };
 
+            // Fix: troughMonth should actually sort ascending (lowest pctDiff)
+            const sortedSeasonal = [...state.seasonalityIndex].sort((a, b) => b.pctDiff - a.pctDiff);
             state.summaryMetrics = {
                 totalHist,
                 avgMonthly: histMean,
@@ -2831,8 +2833,8 @@
                 mape: model.mape,
                 reliabilityScore: relObj.score,
                 reliabilityLabel: relObj.label,
-                peakMonth: [...state.seasonalityIndex].sort((a, b) => b.pctDiff - a.pctDiff)[0],
-                troughMonth: [...state.seasonalityIndex].sort((a, b) => a.pctDiff - b.pctDiff)[0]
+                peakMonth: sortedSeasonal[0],
+                troughMonth: sortedSeasonal[sortedSeasonal.length - 1]
             };
 
             // Pre-fill Monte Carlo Target at +8% above forecast
@@ -2840,6 +2842,7 @@
             if (mcInput) mcInput.value = Math.round(totalForecast * 1.08);
             const gsInput = document.getElementById('goalSeekInput');
             if (gsInput) gsInput.placeholder = `مثلاً ${Math.round(totalForecast * 1.15)}`;
+
             renderKPIs();
             renderReliabilityCard();
             renderDataHealthAudit();
@@ -3746,6 +3749,7 @@
 
             const simTotal = state.simForecast.reduce((s, d) => s + d.value, 0);
             const bestMonth = [...state.simForecast].sort((a, b) => b.value - a.value)[0];
+            // Fix: lowMonth should pick the lowest revenue month in the forecast horizon
             const lowMonth = [...state.simForecast].sort((a, b) => a.value - b.value)[0];
             const topCat = state.categoryStats[0];
             const topDriver = state.driverCorrelations[0];
@@ -3931,8 +3935,6 @@
 
         function formatPdfText(str) {
             const safe = escapeHtml(String(str ?? ''));
-            // Isolate English words, numbers, percentages, and filenames in LTR inline-block spans
-            // so html2canvas uses exact browser bounding boxes and never overlaps Arabic + English text.
             return safe.replace(/([+-]?[A-Za-z0-9][A-Za-z0-9_,.\-+/%:–— ]*[A-Za-z0-9%]|[+-]?[A-Za-z0-9]+%?)/g, (match) => {
                 const trimmed = match.trim();
                 if (!trimmed) return match;
@@ -3969,7 +3971,6 @@
             const marginPct = state.profitInventory ? state.profitInventory.marginPct : 32;
             const recs = state.aiReport?.recommendations || [];
 
-            // Capture crisp light-mode snapshot of the Main Forecast Chart for the Executive PDF
             let forecastChartImgUrl = '';
             if (state.charts.main) {
                 const ch = state.charts.main;
@@ -3996,7 +3997,6 @@
             }
 
             reportNode.innerHTML = `
-                <!-- Header Banner -->
                 <table class="pdf-keep-together" style="width:100%; border-collapse:collapse; border-bottom:3px solid #4f46e5; margin-bottom:14px;">
                     <tr>
                         ${state.companyLogoDataUrl ? `
@@ -4019,7 +4019,6 @@
                     </tr>
                 </table>
 
-                <!-- KPIs Strip -->
                 <table class="pdf-keep-together" style="width:100%; border-collapse:separate; border-spacing:8px 0; margin:0 -8px 14px -8px;">
                     <tr>
                         <td style="width:25%; padding:10px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; vertical-align:top;">
@@ -4045,7 +4044,6 @@
                     </tr>
                 </table>
 
-                <!-- Monte Carlo Risk Band + Profit & Safety Stock + XAI Strip -->
                 <div class="pdf-keep-together" style="padding:10px 14px; border-radius:8px; background:#f1f5f9; border:1px solid #cbd5e1; margin-bottom:14px; font-size:10.5px; color:#1e293b; line-height:1.9;">
                     <div>
                         <strong>نطاق محاكاة مونت كارلو:</strong>
@@ -4070,14 +4068,12 @@
                     </div>` : ''}
                 </div>
 
-                <!-- Embedded High-Res Main Forecast Chart -->
                 ${forecastChartImgUrl ? `
                 <div class="pdf-keep-together" style="margin-bottom:14px; padding:10px 12px; border-radius:8px; background:#ffffff; border:1px solid #cbd5e1;">
                     <div style="font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">المسار التاريخي وتوقعات المبيعات المستقبلية (نطاق ثقة 90%)</div>
                     <img src="${forecastChartImgUrl}" style="width:100%; height:auto; max-height:245px; object-fit:contain; display:block;" />
                 </div>` : ''}
 
-                <!-- Strategic Executive Recommendations (Table layout for crisp html2canvas alignment) -->
                 ${recs.length ? `
                 <div class="pdf-keep-together" style="margin-bottom:14px; padding:12px 14px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0;">
                     <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:8px;">أبرز التوصيات التنفيذية وخطة العمل</div>
@@ -4095,7 +4091,6 @@
                     </table>
                 </div>` : ''}
 
-                <!-- Detailed Forecast Table -->
                 <div style="margin-bottom:14px;">
                     <div style="font-size:12.5px; font-weight:800; color:#0f172a; margin-bottom:8px;">جدول التوقعات الشهرية والربحية التفصيلي</div>
                     <table style="width:100%; border-collapse:collapse; font-size:10.5px; text-align:right;">
@@ -4124,7 +4119,6 @@
                     </table>
                 </div>
 
-                <!-- Footer -->
                 <div class="pdf-keep-together" style="border-top:2px solid #e2e8f0; padding-top:10px; text-align:center; font-size:10.5px; color:#334155;">
                     <div style="font-weight:800; color:#4f46e5; margin-bottom:3px;">
                         ${formatPdfText('تم إنشاء هذا التقرير بموديل تم إنشاؤه بواسطة Ahmed Roshdy')}
@@ -4135,8 +4129,6 @@
                 </div>
             `;
 
-            // Save scroll position & scroll to top, then mount with position:absolute (NOT fixed)
-            // so html2canvas captures the FULL height of the report without clipping at viewport height.
             const savedScrollX = window.scrollX;
             const savedScrollY = window.scrollY;
             window.scrollTo(0, 0);
@@ -4224,8 +4216,7 @@
                 `────────────────────────`,
                 `🎯 أبرز التوصيات:`,
                 ...state.aiReport.recommendations.map((r, i) => `${i + 1}. ${r}`)
-            ].join('
-');
+            ].join('\n');
 
             try {
                 const ta = document.createElement('textarea');
