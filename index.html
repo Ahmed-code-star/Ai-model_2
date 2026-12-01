@@ -42,9 +42,13 @@
   .pulse-dot { animation: pulse 2s infinite; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
   .glow { box-shadow: 0 0 40px rgba(139, 92, 246, 0.3); }
+  #toast-container { position: fixed; bottom: 24px; left: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .toast-msg { pointer-events: auto; background: rgba(17, 24, 39, 0.95); border: 1px solid rgba(139, 92, 246, 0.4); color: #f3f4f6; padding: 12px 18px; border-radius: 12px; font-size: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); backdrop-filter: blur(12px); transition: all 0.3s ease; }
 </style>
 </head>
 <body>
+
+<div id="toast-container"></div>
 
 <div class="sticky top-0 z-50 glass border-b border-white/5">
   <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
@@ -69,10 +73,10 @@
         </button>
         <div id="pdf-menu" class="hidden absolute left-0 mt-2 w-56 glass rounded-lg border border-white/10 overflow-hidden z-50 shadow-2xl">
           <button onclick="exportPDF('ar')" class="w-full text-right px-4 py-3 hover:bg-white/5 flex items-center gap-2 text-sm">
-            <span>🇸🇦</span><span>تقرير عربي (مصحح)</span>
+            <span>🇸🇦</span><span>تقرير عربي تنفيذي</span>
           </button>
           <button onclick="exportPDF('en')" class="w-full text-right px-4 py-3 hover:bg-white/5 flex items-center gap-2 text-sm">
-            <span>🇬🇧</span><span>English Report (Fixed)</span>
+            <span>🇬🇧</span><span>Executive Report (EN)</span>
           </button>
         </div>
       </div>
@@ -84,13 +88,13 @@
   <div class="text-center mb-8">
     <div class="inline-flex items-center gap-2 chip px-4 py-1.5 rounded-full text-sm mb-4">
       <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-      <span data-i18n="hero_chip">13 خوارزمية ML + مستشار AI</span>
+      <span data-i18n="hero_chip">11 خوارزمية ML + مستشار AI</span>
     </div>
     <h2 class="text-3xl md:text-5xl font-bold mb-4">
       <span data-i18n="hero_title_1">حوّل ملفات مبيعاتك إلى</span>
       <span class="gradient-text" data-i18n="hero_title_2"> توقعات دقيقة وقرارات استراتيجية</span>
     </h2>
-    <p class="text-gray-400 max-w-3xl mx-auto leading-relaxed" data-i18n="hero_desc">ارفع أي ملف Excel أو CSV؛ سيتعرف النظام تلقائياً على الأعمدة، يختبر 13 خوارزمية تعلم آلي، مع مراعاة مواسم رمضان والأعياد، وتوقع الربحية والمخزون.</p>
+    <p class="text-gray-400 max-w-3xl mx-auto leading-relaxed" data-i18n="hero_desc">ارفع أي ملف Excel أو CSV؛ سيتعرف النظام تلقائياً على الأعمدة، يختبر خوارزميات تعلم آلي متعددة مع مراعاة الموسمية، وتوقع الربحية والمخزون.</p>
   </div>
 
   <div id="drop-zone" class="drop-zone rounded-2xl p-8 md:p-12 text-center glass-light">
@@ -141,7 +145,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <div>
         <label class="text-xs text-gray-400 mb-1 block" data-i18n="currency">العملة</label>
-        <select id="currency" class="w-full px-3 py-2 rounded-lg text-sm">
+        <select id="currency" class="w-full px-3 py-2 rounded-lg text-sm" onchange="onCurrencyChange()">
           <option value="EGP">ج.م (EGP)</option>
           <option value="SAR">ر.س (SAR)</option>
           <option value="AED">د.إ (AED)</option>
@@ -202,7 +206,7 @@
   <div class="flex flex-wrap gap-2 mb-4">
     <button onclick="switchTab('forecast')" data-tab="forecast" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold border border-white/10" data-i18n="tab_forecast">التوقعات والسيناريوهات</button>
     <button onclick="switchTab('montecarlo')" data-tab="montecarlo" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-white/10" data-i18n="tab_mc">مونت كارلو</button>
-    <button onclick="switchTab('algorithms')" data-tab="algorithms" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-white/10" data-i18n="tab_algo">مختبر 13 خوارزمية</button>
+    <button onclick="switchTab('algorithms')" data-tab="algorithms" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-white/10" data-i18n="tab_algo">مختبر الخوارزميات</button>
     <button onclick="switchTab('advisor')" data-tab="advisor" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold border border-white/10" data-i18n="tab_advisor">المستشار الذكي</button>
   </div>
 
@@ -268,7 +272,7 @@
         <div class="icon-badge">💰</div>
         <div>
           <h3 class="font-bold" data-i18n="profit_title">الربحية ومخزون الأمان</h3>
-          <p class="text-xs text-gray-400" data-i18n="profit_sub">CFO & Supply Chain — توقع مجمل الربح ونقطة إعادة الطلب</p>
+          <p class="text-xs text-gray-400" data-i18n="profit_sub">CFO & Supply Chain — توقع مجمل الربح ونقطة إعادة الطلب (تقديري بالقيمة)</p>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -311,7 +315,7 @@
           <thead>
             <tr class="text-right">
               <th class="px-3 py-2 rounded-r-lg" data-i18n="th_month">الشهر</th>
-              <th class="px-3 py-2" data-i18n="th_season">الموسم / الأعياد</th>
+              <th class="px-3 py-2" data-i18n="th_season">الموسم / الفترة</th>
               <th class="px-3 py-2" data-i18n="th_forecast">المبيعات المتوقعة</th>
               <th class="px-3 py-2" data-i18n="th_gp">مجمل الربح</th>
               <th class="px-3 py-2" data-i18n="th_range">المتحفظ / المتفائل</th>
@@ -356,7 +360,7 @@
       <div class="flex items-center gap-3 mb-4">
         <div class="icon-badge">🧪</div>
         <div>
-          <h3 class="font-bold" data-i18n="algo_title">حلبة 13 خوارزمية ML</h3>
+          <h3 class="font-bold" data-i18n="algo_title">حلبة خوارزميات ML</h3>
           <p class="text-xs text-gray-400" data-i18n="algo_sub">تحقق متقاطع متدرج — RMSE / MAPE / Bias</p>
         </div>
       </div>
@@ -412,7 +416,7 @@
           <button onclick="askQuestion('best')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10" data-i18n="q_best">أفضل شهر متوقع؟</button>
           <button onclick="askQuestion('stock')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10" data-i18n="q_stock">مخزون الأمان؟</button>
           <button onclick="askQuestion('risk')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10" data-i18n="q_risk">المخاطر؟</button>
-          <button onclick="askQuestion('ramadan')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10" data-i18n="q_ramadan">أثر رمضان؟</button>
+          <button onclick="askQuestion('ramadan')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10" data-i18n="q_ramadan">الأثر الموسمي؟</button>
         </div>
         <div class="flex gap-2">
           <input type="text" id="chat-input" placeholder="اكتب سؤالك..." class="flex-1 px-3 py-2 rounded-lg text-sm">
@@ -432,16 +436,16 @@ const I18N = {
   ar: {
     brand: "توقّع AI Pro", brand_sub: "منصة التنبؤ الذكي بالمبيعات",
     export_excel: "تصدير Excel", export_pdf: "تقرير PDF",
-    hero_chip: "13 خوارزمية ML + مستشار AI",
+    hero_chip: "11 خوارزمية ML + مستشار AI",
     hero_title_1: "حوّل ملفات مبيعاتك إلى", hero_title_2: " توقعات دقيقة وقرارات استراتيجية",
-    hero_desc: "ارفع أي ملف Excel أو CSV؛ سيتعرف النظام تلقائياً على الأعمدة، يختبر 13 خوارزمية تعلم آلي، مع مراعاة مواسم رمضان والأعياد، وتوقع الربحية والمخزون.",
+    hero_desc: "ارفع أي ملف Excel أو CSV؛ سيتعرف النظام تلقائياً على الأعمدة، يختبر خوارزميات تعلم آلي متعددة مع مراعاة الموسمية، وتوقع الربحية والمخزون.",
     upload_title: "اسحب وأفلت ملف المبيعات هنا", upload_sub: "يدعم XLSX / XLS / CSV — المعالجة 100% داخل متصفحك",
     choose_file: "اختيار ملف من جهازك", try_demo: "تجربة فورية ببيانات واقعية",
     settings_title: "إعدادات التحليل", settings_sub: "خصّص الأعمدة والخيارات حسب بياناتك",
     col_date: "عمود التاريخ", col_sales: "عمود المبيعات", col_cost: "عمود التكلفة (اختياري)", col_category: "عمود التصنيف (اختياري)",
     currency: "العملة", horizon: "أفق التنبؤ (أشهر)", company_logo: "اسم الشركة (PDF)", run_analysis: "تشغيل التحليل",
     stat_total: "الإجمالي التاريخي", stat_forecast: "المتوقع (الفترة)", stat_algo: "الخوارزمية الفائزة", stat_confidence: "الموثوقية",
-    tab_forecast: "التوقعات والسيناريوهات", tab_mc: "مونت كارلو", tab_algo: "مختبر 13 خوارزمية", tab_advisor: "المستشار الذكي",
+    tab_forecast: "التوقعات والسيناريوهات", tab_mc: "مونت كارلو", tab_algo: "مختبر الخوارزميات", tab_advisor: "المستشار الذكي",
     chart_title: "مسار المبيعات والتوقعات", chart_sub: "الفعلي + الملاءمة + نطاق الثقة 90%",
     scenario_title: "محاكي السيناريوهات", scenario_sub: "What-If: اختبر أثر التسويق والتسعير",
     sc_demand: "نمو الطلب / الحملات", sc_price: "تعديل متوسط الأسعار", sc_external: "المتغير الخارجي (ARIMAX)",
@@ -449,44 +453,38 @@ const I18N = {
     base_fc: "التوقع الأساسي:", after_sc: "بعد السيناريو:", net_impact: "صافي الأثر:",
     xai_title: "تفسير التوقعات بالذكاء الاصطناعي (XAI)", xai_sub: "تفكيك رياضي لمساهمة كل عامل",
     xai_placeholder: "قم بتشغيل التحليل أولاً لعرض التفكيك الرياضي.",
-    profit_title: "الربحية ومخزون الأمان", profit_sub: "CFO & Supply Chain — توقع مجمل الربح ونقطة إعادة الطلب",
+    profit_title: "الربحية ومخزون الأمان", profit_sub: "CFO & Supply Chain — توقع مجمل الربح ونقطة إعادة الطلب (تقديري بالقيمة)",
     margin: "هامش الربح %", lead_time: "مدة التوريد (يوم)", reorder_point: "نقطة إعادة الطلب",
     expected_gp: "مجمل الربح المتوقع", safety_stock: "مخزون الأمان (P90)", rop_desc: "ROP = (الطلب اليومي × LT) + SS",
     monthly_title: "جدول التوقعات الشهري التفصيلي", monthly_sub: "عدّل نسبة أي شهر بشكل مستقل", reset_monthly: "إعادة ضبط",
-    th_month: "الشهر", th_season: "الموسم / الأعياد", th_forecast: "المبيعات المتوقعة", th_gp: "مجمل الربح",
+    th_month: "الشهر", th_season: "الموسم / الفترة", th_forecast: "المبيعات المتوقعة", th_gp: "مجمل الربح",
     th_range: "المتحفظ / المتفائل", th_mom: "MoM %", th_adj: "تخصيص %",
     mc_title: "محاكاة مونت كارلو (2,500 مسار)", mc_sub: "قياس احتمالية تحقيق الهدف واكتشاف P10 / P50 / P90",
     mc_stats: "إحصائيات مونت كارلو", target: "هدف الإدارة", calculate: "احسب",
     p10: "المتحفظ (P10)", p50: "الأرجح (P50)", p90: "المتفائل (P90)", prob_target: "احتمال بلوغ الهدف",
-    algo_title: "حلبة 13 خوارزمية ML", algo_sub: "تحقق متقاطع متدرج — RMSE / MAPE / Bias",
+    algo_title: "حلبة خوارزميات ML", algo_sub: "تحقق متقاطع متدرج — RMSE / MAPE / Bias",
     th_algo_name: "الخوارزمية", th_accuracy: "الدقة %", th_mape: "MAPE %", th_mae: "MAE", th_rmse: "RMSE", th_bias: "Bias %", th_status: "الحالة",
     exec_title: "المذكرة التنفيذية والتوصيات", exec_sub: "تقرير مولّد آلياً — خطة عمل تنفيذية",
     exec_placeholder: "قم بتشغيل التحليل لتوليد المذكرة التنفيذية.",
     copy: "نسخ الملخص", pdf_ar: "PDF عربي",
     chat_title: "اسأل المستشار الذكي", chat_sub: "يعمل محلياً بأمان تام",
-    q_best: "أفضل شهر متوقع؟", q_stock: "مخزون الأمان؟", q_risk: "المخاطر؟", q_ramadan: "أثر رمضان؟",
+    q_best: "أفضل شهر متوقع؟", q_stock: "مخزون الأمان؟", q_risk: "المخاطر؟", q_ramadan: "الأثر الموسمي؟",
     footer: "منصة توقّع AI Pro — تم تطوير المحرك التحليلي والواجهة بواسطة Ahmed Roshdy",
-    month_names: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
-    report_title: "تقرير التنبؤ التنفيذي", generated_on: "تاريخ الإصدار", company: "الشركة",
-    exec_summary_label: "الملخص التنفيذي", recommendations_label: "التوصيات الاستراتيجية",
-    best_month: "أفضل شهر", worst_month: "أضعف شهر", growth: "النمو", confidence: "الثقة",
-    total_forecast: "إجمالي المتوقع", conservative: "متحفظ", realistic: "واقعي", aggressive: "هجومي",
-    profit_margin: "هامش الربح", safety_stock: "مخزون الأمان", reorder_point: "نقطة إعادة الطلب",
-    report_header: "تقرير التنبؤ التنفيذي", report_footer: "تم إنشاء هذا التقرير بواسطة توقّع AI Pro — Ahmed Roshdy"
+    month_names: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
   },
   en: {
     brand: "Predict AI Pro", brand_sub: "Smart Sales Forecasting Platform",
     export_excel: "Export Excel", export_pdf: "PDF Report",
-    hero_chip: "13 ML Algorithms + AI Advisor",
+    hero_chip: "11 ML Algorithms + AI Advisor",
     hero_title_1: "Turn your sales files into", hero_title_2: " accurate forecasts & strategic decisions",
-    hero_desc: "Upload any Excel or CSV file; the system auto-detects columns, tests 13 ML algorithms, accounts for Ramadan & holidays, forecasts profitability & inventory.",
+    hero_desc: "Upload any Excel or CSV file; the system auto-detects columns, tests multiple ML algorithms with seasonality adjustment, and forecasts profitability & inventory.",
     upload_title: "Drag & drop your sales file here", upload_sub: "Supports XLSX / XLS / CSV — 100% browser-based processing",
     choose_file: "Choose file from device", try_demo: "Try with realistic demo data",
     settings_title: "Analysis Settings", settings_sub: "Customize columns and options for your data",
     col_date: "Date column", col_sales: "Sales column", col_cost: "Cost column (optional)", col_category: "Category column (optional)",
     currency: "Currency", horizon: "Forecast horizon (months)", company_logo: "Company name (PDF)", run_analysis: "Run Analysis",
     stat_total: "Historical Total", stat_forecast: "Forecast (period)", stat_algo: "Winning Algorithm", stat_confidence: "Confidence",
-    tab_forecast: "Forecast & Scenarios", tab_mc: "Monte Carlo", tab_algo: "13 Algorithms Lab", tab_advisor: "AI Advisor",
+    tab_forecast: "Forecast & Scenarios", tab_mc: "Monte Carlo", tab_algo: "Algorithms Lab", tab_advisor: "AI Advisor",
     chart_title: "Sales Path & Forecast", chart_sub: "Actual + Fit + 90% Confidence Interval",
     scenario_title: "Scenario Simulator", scenario_sub: "What-If: test marketing & pricing impact",
     sc_demand: "Demand growth / campaigns", sc_price: "Average price adjustment", sc_external: "External variable (ARIMAX)",
@@ -494,35 +492,38 @@ const I18N = {
     base_fc: "Base forecast:", after_sc: "After scenario:", net_impact: "Net impact:",
     xai_title: "Explainable AI (XAI)", xai_sub: "Mathematical breakdown of each factor's contribution",
     xai_placeholder: "Run the analysis first to see the mathematical breakdown.",
-    profit_title: "Profitability & Safety Stock", profit_sub: "CFO & Supply Chain — Gross profit & reorder point",
+    profit_title: "Profitability & Safety Stock", profit_sub: "CFO & Supply Chain — Gross profit & reorder point (value-based estimate)",
     margin: "Profit margin %", lead_time: "Lead time (days)", reorder_point: "Reorder Point",
     expected_gp: "Expected Gross Profit", safety_stock: "Safety Stock (P90)", rop_desc: "ROP = (Daily demand × LT) + SS",
     monthly_title: "Detailed Monthly Forecast Table", monthly_sub: "Adjust any month independently", reset_monthly: "Reset",
-    th_month: "Month", th_season: "Season / Holidays", th_forecast: "Forecasted Sales", th_gp: "Gross Profit",
+    th_month: "Month", th_season: "Season / Period", th_forecast: "Forecasted Sales", th_gp: "Gross Profit",
     th_range: "Conservative / Optimistic", th_mom: "MoM %", th_adj: "Adjust %",
     mc_title: "Monte Carlo Simulation (2,500 paths)", mc_sub: "Measure target probability & discover P10 / P50 / P90",
     mc_stats: "Monte Carlo Statistics", target: "Management Target", calculate: "Calculate",
     p10: "Conservative (P10)", p50: "Most Likely (P50)", p90: "Optimistic (P90)", prob_target: "Probability to hit target",
-    algo_title: "13 ML Algorithms Arena", algo_sub: "Time-series cross-validation — RMSE / MAPE / Bias",
+    algo_title: "ML Algorithms Arena", algo_sub: "Time-series cross-validation — RMSE / MAPE / Bias",
     th_algo_name: "Algorithm", th_accuracy: "Accuracy %", th_mape: "MAPE %", th_mae: "MAE", th_rmse: "RMSE", th_bias: "Bias %", th_status: "Status",
     exec_title: "Executive Memo & Recommendations", exec_sub: "Auto-generated report — executive action plan",
     exec_placeholder: "Run the analysis to generate the executive memo.",
     copy: "Copy summary", pdf_ar: "Arabic PDF",
     chat_title: "Ask the AI Advisor", chat_sub: "Runs locally & securely",
-    q_best: "Best month?", q_stock: "Safety stock?", q_risk: "Risks?", q_ramadan: "Ramadan impact?",
+    q_best: "Best month?", q_stock: "Safety stock?", q_risk: "Risks?", q_ramadan: "Seasonal impact?",
     footer: "Predict AI Pro — Engine & UI developed by Ahmed Roshdy",
-    month_names: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
-    report_title: "Executive Forecast Report", generated_on: "Generated on", company: "Company",
-    exec_summary_label: "Executive Summary", recommendations_label: "Strategic Recommendations",
-    best_month: "Best Month", worst_month: "Weakest Month", growth: "Growth", confidence: "Confidence",
-    total_forecast: "Total Forecast", conservative: "Conservative", realistic: "Realistic", aggressive: "Aggressive",
-    profit_margin: "Profit Margin", safety_stock: "Safety Stock", reorder_point: "Reorder Point",
-    report_header: "Executive Forecast Report", report_footer: "Generated by Predict AI Pro — Ahmed Roshdy"
+    month_names: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
   }
 };
 
 let currentLang = 'ar';
 function t(key) { return I18N[currentLang][key] || key; }
+
+function notify(msg) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+}
 
 function setLang(lang) {
   currentLang = lang;
@@ -534,12 +535,28 @@ function setLang(lang) {
     const k = el.getAttribute('data-i18n');
     if (I18N[lang][k]) el.textContent = I18N[lang][k];
   });
-  if (state.rawData.length > 0) {
+  if (state.forecast) {
+    updateStats();
+    renderMainChart();
     renderMonthlyTable();
     renderAlgoTable();
+    renderXAI();
+    updateScenario();
+    updateProfit();
     renderExecutiveSummary();
   }
-  if (state.forecast) { updateScenario(); updateProfit(); }
+}
+
+function onCurrencyChange() {
+  if (state.forecast) {
+    updateStats();
+    renderMonthlyTable();
+    renderXAI();
+    updateScenario();
+    updateProfit();
+    renderExecutiveSummary();
+    runMonteCarlo();
+  }
 }
 
 const state = { rawData: [], columns: [], timeSeries: [], forecast: null, algorithms: [], monthlyAdj: {}, mcResults: null, charts: {} };
@@ -559,12 +576,13 @@ function handleFile(file) {
       const wb = XLSX.read(data, { type: 'array', cellDates: true });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
-      if (!json.length) { alert(currentLang === 'ar' ? 'الملف فارغ' : 'File is empty'); return; }
+      if (!json.length) { notify(currentLang === 'ar' ? 'الملف فارغ' : 'File is empty'); return; }
       state.rawData = json;
       state.columns = Object.keys(json[0]);
       populateColumnSelectors();
       autoDetectColumns();
-    } catch (err) { alert((currentLang === 'ar' ? 'خطأ في قراءة الملف: ' : 'Error reading file: ') + err.message); }
+      notify(currentLang === 'ar' ? 'تم تحميل الملف بنجاح — اضغط تشغيل التحليل' : 'File loaded — click Run Analysis');
+    } catch (err) { notify((currentLang === 'ar' ? 'خطأ في قراءة الملف: ' : 'Error reading file: ') + err.message); }
   };
   reader.readAsArrayBuffer(file);
 }
@@ -597,9 +615,9 @@ function loadDemo() {
     const month = d.getMonth();
     const trend = 50000 + i * 2500;
     const seasonality = Math.sin((month - 2) * Math.PI / 6) * 12000;
-    const ramadan = (month === 3 || month === 2) ? 18000 : 0;
+    const peak = (month === 3 || month === 2) ? 18000 : 0;
     const noise = (Math.random() - 0.5) * 6000;
-    const sales = Math.max(10000, trend + seasonality + ramadan + noise);
+    const sales = Math.max(10000, trend + seasonality + peak + noise);
     const cost = sales * (0.55 + Math.random() * 0.15);
     const cat = categories[Math.floor(Math.random() * categories.length)];
     data.push({ 'التاريخ': d.toISOString().slice(0,10), 'المبيعات': Math.round(sales), 'التكلفة': Math.round(cost), 'الفئة': cat });
@@ -619,27 +637,83 @@ function runAnalysis() {
   const salesCol = document.getElementById('col-sales').value;
   const costCol = document.getElementById('col-cost').value;
   const catCol = document.getElementById('col-category').value;
-  if (!dateCol || !salesCol) { alert(currentLang === 'ar' ? 'اختر عمودي التاريخ والمبيعات' : 'Select date & sales columns'); return; }
+  if (!dateCol || !salesCol) { notify(currentLang === 'ar' ? 'اختر عمودي التاريخ والمبيعات' : 'Select date & sales columns'); return; }
   state.timeSeries = state.rawData.map(r => ({
     date: new Date(r[dateCol]), sales: parseFloat(r[salesCol]) || 0,
     cost: costCol ? (parseFloat(r[costCol]) || 0) : 0, category: catCol ? (r[catCol] || 'Other') : 'All'
   })).filter(r => !isNaN(r.date.getTime()) && r.sales > 0).sort((a,b) => a.date - b.date);
-  if (state.timeSeries.length < 6) { alert(currentLang === 'ar' ? 'البيانات قليلة جداً (6 نقاط على الأقل)' : 'Need at least 6 data points'); return; }
+  if (state.timeSeries.length < 6) { notify(currentLang === 'ar' ? 'البيانات قليلة جداً (6 نقاط على الأقل)' : 'Need at least 6 data points'); return; }
+
   const monthly = aggregateMonthly(state.timeSeries);
   const horizon = parseInt(document.getElementById('horizon').value) || 6;
-  state.algorithms = runAllAlgorithms(monthly, horizon);
+  const seasonality = computeSeasonality(monthly);
+
+  state.algorithms = runAllAlgorithms(monthly, horizon, seasonality);
   state.algorithms.sort((a,b) => a.rmse - b.rmse);
   const best = state.algorithms[0];
+
   const sales = monthly.map(m => m.sales);
   const mean = sales.reduce((a,b) => a+b, 0) / sales.length;
   const std = Math.sqrt(sales.reduce((a,b) => a + (b-mean)**2, 0) / sales.length);
-  const forecast = best.forecast.map((v,i) => ({ value: v, lower: v - 1.645 * std * (1 + i*0.05), upper: v + 1.645 * std * (1 + i*0.05) }));
-  state.forecast = { monthly, forecast, best: best.name, accuracy: best.accuracy, mape: best.mape,
-    totalHistorical: sales.reduce((a,b) => a+b, 0), totalForecast: forecast.reduce((a,b) => a + b.value, 0),
-    mean, std, seasonality: computeSeasonality(monthly), trend: computeTrend(sales), categories: computeCategories(state.timeSeries) };
+
+  // Use model RMSE for realistic confidence bounds & prevent 0/negative lower bounds
+  const modelSpread = Math.min(best.rmse, mean * 0.35);
+  const forecast = best.forecast.map((v, i) => {
+    const safeVal = Math.max(0, v);
+    const marginErr = 1.28 * modelSpread * (1 + i * 0.04);
+    const lower = Math.max(safeVal * 0.25, safeVal - marginErr);
+    const upper = safeVal + marginErr;
+    return { value: safeVal, lower, upper };
+  });
+
+  state.forecast = {
+    monthly,
+    forecast,
+    best: best.name,
+    accuracy: best.accuracy,
+    mape: best.mape,
+    rmse: best.rmse,
+    totalHistorical: sales.reduce((a,b) => a+b, 0),
+    totalForecast: forecast.reduce((a,b) => a + b.value, 0),
+    mean,
+    std,
+    seasonality,
+    trend: computeTrend(sales),
+    categories: computeCategories(state.timeSeries)
+  };
+
   state.monthlyAdj = {};
-  forecast.forEach((f,i) => state.monthlyAdj[i] = 100);
-  updateStats(); renderMainChart(); renderMonthlyTable(); renderAlgoTable(); renderXAI(); updateProfit(); updateScenario(); renderExecutiveSummary(); runMonteCarlo();
+  forecast.forEach((_, i) => state.monthlyAdj[i] = 100);
+
+  updateStats();
+  renderMainChart();
+  renderMonthlyTable();
+  renderAlgoTable();
+  renderXAI();
+  updateProfit();
+  updateScenario();
+  renderExecutiveSummary();
+  runMonteCarlo();
+}
+
+function getForecastMetrics() {
+  const f = state.forecast;
+  const adjustedTotal = f.forecast.reduce((sum, fc, i) => sum + fc.value * ((state.monthlyAdj[i] || 100) / 100), 0);
+  const histMonths = f.monthly.length;
+  const fcMonths = f.forecast.length;
+  const histMonthlyAvg = f.totalHistorical / Math.max(1, histMonths);
+  const fcMonthlyAvg = adjustedTotal / Math.max(1, fcMonths);
+
+  // Compare forecast monthly avg vs overall historical monthly avg
+  const growthVsAvgPct = histMonthlyAvg > 0 ? ((fcMonthlyAvg / histMonthlyAvg) - 1) * 100 : 0;
+
+  // Also compare vs recent equivalent window (last N months)
+  const recentSlice = f.monthly.slice(-Math.min(histMonths, fcMonths));
+  const recentAvg = recentSlice.reduce((s, m) => s + m.sales, 0) / Math.max(1, recentSlice.length);
+  const growthVsRecentPct = recentAvg > 0 ? ((fcMonthlyAvg / recentAvg) - 1) * 100 : 0;
+
+  const isUpward = growthVsRecentPct >= 0 && f.trend.slope >= 0;
+  return { adjustedTotal, histMonths, fcMonths, histMonthlyAvg, fcMonthlyAvg, growthVsAvgPct, growthVsRecentPct, isUpward };
 }
 
 function aggregateMonthly(ts) {
@@ -659,6 +733,18 @@ function computeSeasonality(monthly) {
   return byMonth.map(arr => arr.length ? (arr.reduce((a,b) => a+b, 0) / arr.length) / overall - 1 : 0);
 }
 
+function applySeasonalityOverlay(baseForecast, monthly, seasonality) {
+  if (monthly.length < 12) return baseForecast;
+  const lastDate = monthly[monthly.length - 1].date;
+  return baseForecast.map((val, i) => {
+    const d = new Date(lastDate);
+    d.setMonth(d.getMonth() + i + 1);
+    const sFactor = seasonality[d.getMonth()] || 0;
+    // Apply 65% damped seasonality to avoid extreme swings
+    return Math.max(0, val * (1 + sFactor * 0.65));
+  });
+}
+
 function computeTrend(sales) {
   const n = sales.length;
   const xMean = (n - 1) / 2;
@@ -676,37 +762,48 @@ function computeCategories(ts) {
   return Object.entries(map).map(([name, value]) => ({ name, value })).sort((a,b) => b.value - a.value);
 }
 
-function runAllAlgorithms(monthly, horizon) {
+function runAllAlgorithms(monthly, horizon, seasonality) {
   const sales = monthly.map(m => m.sales);
   const n = sales.length;
   const results = [];
-  results.push(evaluate('Naive', sales, sales.map((_,i) => i ? sales[i-1] : sales[0]), horizon, monthly));
+
+  results.push(evaluate('Naive', sales, sales.map((_,i) => i ? sales[i-1] : sales[0]), horizon, monthly, null, seasonality));
+
   const ma3 = sales.map((_,i) => i < 2 ? sales[i] : (sales[i]+sales[i-1]+sales[i-2])/3);
-  results.push(evaluate('Moving Average (3)', sales, ma3, horizon, monthly));
+  results.push(evaluate('Moving Average (3)', sales, ma3, horizon, monthly, null, seasonality));
+
   const ma6 = sales.map((_,i) => i < 5 ? sales[i] : sales.slice(i-5,i+1).reduce((a,b) => a+b,0)/6);
-  results.push(evaluate('Moving Average (6)', sales, ma6, horizon, monthly));
+  results.push(evaluate('Moving Average (6)', sales, ma6, horizon, monthly, null, seasonality));
+
   const alpha = 0.3;
   let es = [sales[0]];
   for (let i = 1; i < n; i++) es.push(alpha * sales[i] + (1-alpha) * es[i-1]);
-  results.push(evaluate('Exponential Smoothing', sales, es, horizon, monthly));
+  results.push(evaluate('Exponential Smoothing', sales, es, horizon, monthly, null, seasonality));
+
   const holt = holtLinear(sales, 0.4, 0.2);
-  results.push(evaluate('Holt Linear', sales, holt.fitted, horizon, monthly, holt.forecast));
+  results.push(evaluate('Holt Linear', sales, holt.fitted, horizon, monthly, holt.forecast, seasonality));
+
   const hw = holtWinters(sales, 12, 0.3, 0.1, 0.2, 'add');
-  results.push(evaluate('Holt-Winters Add', sales, hw.fitted, horizon, monthly, hw.forecast));
+  results.push(evaluate('Holt-Winters Add', sales, hw.fitted, horizon, monthly, hw.forecast, null));
+
   const lr = linearRegression(sales);
-  results.push(evaluate('Linear Regression', sales, lr.fitted, horizon, monthly, lr.forecast));
+  results.push(evaluate('Linear Regression', sales, lr.fitted, horizon, monthly, lr.forecast, seasonality));
+
   const poly = polynomial(sales, 2);
-  results.push(evaluate('Polynomial (deg 2)', sales, poly.fitted, horizon, monthly, poly.forecast));
+  results.push(evaluate('Polynomial (deg 2)', sales, poly.fitted, horizon, monthly, poly.forecast, seasonality));
+
   const ar = arModel(sales, 2);
-  results.push(evaluate('AR(2)', sales, ar.fitted, horizon, monthly, ar.forecast));
+  results.push(evaluate('AR(2)', sales, ar.fitted, horizon, monthly, ar.forecast, seasonality));
+
   const gb = gradientBoost(sales);
-  results.push(evaluate('Gradient Boosting', sales, gb.fitted, horizon, monthly, gb.forecast));
+  results.push(evaluate('Gradient Boosting', sales, gb.fitted, horizon, monthly, gb.forecast, seasonality));
+
   const superL = superLearner(results, sales, monthly, horizon);
   results.push(superL);
   return results;
 }
 
-function evaluate(name, actual, fitted, horizon, monthly, forecastOverride) {
+function evaluate(name, actual, fitted, horizon, monthly, forecastOverride, seasonality) {
   const n = actual.length;
   let mape = 0, mae = 0, rmse = 0, bias = 0;
   for (let i = 0; i < n; i++) {
@@ -717,9 +814,18 @@ function evaluate(name, actual, fitted, horizon, monthly, forecastOverride) {
   mae /= n; rmse = Math.sqrt(rmse / n); bias /= n;
   mape = (mape / n) * 100;
   const accuracy = Math.max(0, 100 - mape);
+
   let fc;
   if (forecastOverride) fc = forecastOverride.slice(0, horizon);
-  else { const last = fitted[fitted.length - 1]; fc = Array(horizon).fill(last); }
+  else {
+    const last = fitted[fitted.length - 1];
+    fc = Array(horizon).fill(last);
+  }
+
+  if (seasonality) {
+    fc = applySeasonalityOverlay(fc, monthly, seasonality);
+  }
+
   return { name, accuracy, mape, mae, rmse, bias, biasPct: (bias / (actual.reduce((a,b)=>a+b,0)/n)) * 100, forecast: fc };
 }
 
@@ -732,7 +838,7 @@ function holtLinear(data, alpha, beta) {
     level = newLevel; trend = newTrend; fitted.push(level + trend);
   }
   const forecast = [];
-  for (let h = 1; h <= 24; h++) forecast.push(level + h * trend);
+  for (let h = 1; h <= 24; h++) forecast.push(Math.max(0, level + h * trend));
   return { fitted, forecast };
 }
 
@@ -769,7 +875,7 @@ function linearRegression(data) {
   const intercept = yMean - slope * xMean;
   const fitted = data.map((_, x) => intercept + slope * x);
   const forecast = [];
-  for (let h = 1; h <= 24; h++) forecast.push(intercept + slope * (n - 1 + h));
+  for (let h = 1; h <= 24; h++) forecast.push(Math.max(0, intercept + slope * (n - 1 + h)));
   return { fitted, forecast };
 }
 
@@ -783,7 +889,7 @@ function polynomial(data, degree) {
   const beta = solveLinearSystem(XtX, Xty);
   const fitted = X.map(row => row.reduce((s, v, i) => s + v * beta[i], 0));
   const forecast = [];
-  for (let h = 1; h <= 24; h++) { const x = n - 1 + h; let v = 0; for (let d = 0; d <= degree; d++) v += beta[d] * Math.pow(x, d); forecast.push(v); }
+  for (let h = 1; h <= 24; h++) { const x = n - 1 + h; let v = 0; for (let d = 0; d <= degree; d++) v += beta[d] * Math.pow(x, d); forecast.push(Math.max(0, v)); }
   return { fitted, forecast };
 }
 
@@ -815,7 +921,7 @@ function arModel(data, p) {
   const fitted = data.map((v, t) => { if (t < p) return v; let s = 0; for (let k = 1; k <= p; k++) s += phi[k-1] * data[t - k]; return s; });
   const forecast = [];
   const buffer = data.slice();
-  for (let h = 0; h < 24; h++) { let s = 0; for (let k = 1; k <= p; k++) s += phi[k-1] * buffer[buffer.length - k]; buffer.push(s); forecast.push(s); }
+  for (let h = 0; h < 24; h++) { let s = 0; for (let k = 1; k <= p; k++) s += phi[k-1] * buffer[buffer.length - k]; s = Math.max(0, s); buffer.push(s); forecast.push(s); }
   return { fitted, forecast };
 }
 
@@ -840,7 +946,7 @@ function gradientBoost(data) {
   const fitted = F.slice();
   const lastTrend = (F[n-1] - F[Math.max(0, n-6)]) / Math.min(5, n-1);
   const forecast = [];
-  for (let h = 1; h <= 24; h++) forecast.push(F[n-1] + lastTrend * h);
+  for (let h = 1; h <= 24; h++) forecast.push(Math.max(0, F[n-1] + lastTrend * h));
   return { fitted, forecast };
 }
 
@@ -852,7 +958,7 @@ function superLearner(prevResults, data, monthly, horizon) {
   const forecast = Array(horizon).fill(0);
   valid.forEach((r, i) => r.forecast.slice(0, horizon).forEach((v, h) => forecast[h] += v * weights[i]));
   const fitted = data.map((_, idx) => { let s = 0; valid.forEach((r, i) => s += (r.forecast[0] || data[idx]) * weights[i]); return s; });
-  return evaluate('Super-Learner Stack', data, fitted, horizon, monthly, forecast);
+  return evaluate('Super-Learner Stack', data, fitted, horizon, monthly, forecast, null);
 }
 
 function fmt(n, decimals = 0) {
@@ -862,8 +968,9 @@ function fmt(n, decimals = 0) {
 function curr() { return document.getElementById('currency').value; }
 
 function updateStats() {
+  const m = getForecastMetrics();
   document.getElementById('stat-total').textContent = fmt(state.forecast.totalHistorical) + ' ' + curr();
-  document.getElementById('stat-forecast').textContent = fmt(state.forecast.totalForecast) + ' ' + curr();
+  document.getElementById('stat-forecast').textContent = fmt(m.adjustedTotal) + ' ' + curr();
   document.getElementById('stat-algo').textContent = state.forecast.best;
   document.getElementById('stat-confidence').textContent = state.forecast.accuracy.toFixed(1) + '%';
 }
@@ -878,9 +985,9 @@ function renderMainChart() {
   const allLabels = [...histLabels, ...fcLabels];
   const actual = monthly.map(m => m.sales);
   const fitLine = state.forecast.trend.fitted;
-  const forecastLine = [...Array(actual.length).fill(null), ...fc.map(f => f.value)];
-  const upper = [...Array(actual.length).fill(null), ...fc.map(f => f.upper)];
-  const lower = [...Array(actual.length).fill(null), ...fc.map(f => f.lower)];
+  const forecastLine = [...Array(actual.length).fill(null), ...fc.map((f, i) => f.value * ((state.monthlyAdj[i] || 100) / 100))];
+  const upper = [...Array(actual.length).fill(null), ...fc.map((f, i) => f.upper * ((state.monthlyAdj[i] || 100) / 100))];
+  const lower = [...Array(actual.length).fill(null), ...fc.map((f, i) => f.lower * ((state.monthlyAdj[i] || 100) / 100))];
   state.charts.main = new Chart(ctx, {
     type: 'line',
     data: { labels: allLabels, datasets: [
@@ -895,7 +1002,10 @@ function renderMainChart() {
 }
 
 function getSeasonLabel(m, lang) {
-  const labels = { ar: { 0: 'رأس السنة', 1: 'شباط', 2: 'قبل رمضان', 3: 'رمضان 🌙', 4: 'عيد الفطر', 5: 'صيف', 6: 'صيف', 7: 'ذروة', 8: 'عودة مدارس', 9: 'عيد أضحى', 10: 'White Fri', 11: 'أعياد نهاية السنة' }, en: { 0: 'New Year', 1: 'Feb', 2: 'Pre-Ramadan', 3: 'Ramadan 🌙', 4: 'Eid al-Fitr', 5: 'Summer', 6: 'Summer', 7: 'Peak', 8: 'Back to School', 9: 'Adha Eid', 10: 'White Fri', 11: 'Year-end' } };
+  const labels = {
+    ar: { 0: 'يناير / بداية العام', 1: 'فبراير', 2: 'مارس / ربيع', 3: 'أبريل', 4: 'مايو', 5: 'صيف', 6: 'صيف', 7: 'ذروة الصيف', 8: 'عودة مدارس', 9: 'أكتوبر', 10: 'موسم التخفيضات', 11: 'نهاية العام' },
+    en: { 0: 'New Year', 1: 'February', 2: 'Spring', 3: 'April', 4: 'May', 5: 'Summer', 6: 'Summer', 7: 'Summer Peak', 8: 'Back to School', 9: 'October', 10: 'Sales Season', 11: 'Year-end' }
+  };
   return labels[lang][m] || '';
 }
 
@@ -914,8 +1024,8 @@ function renderMonthlyTable() {
     const adj = (state.monthlyAdj[i] || 100) / 100;
     const value = f.value * adj;
     const gp = value * margin;
-    const prevValue = i === 0 ? value : fc[i-1].value * ((state.monthlyAdj[i-1]||100)/100);
-    const mom = i === 0 ? 0 : ((value - prevValue) / prevValue) * 100;
+    const prevValue = i === 0 ? monthly[monthly.length-1].sales : fc[i-1].value * ((state.monthlyAdj[i-1]||100)/100);
+    const mom = prevValue > 0 ? ((value - prevValue) / prevValue) * 100 : 0;
     html += `<tr class="border-t border-white/5">
       <td class="px-3 py-2 font-semibold">${monthName}</td>
       <td class="px-3 py-2 text-gray-400">${seasonLabel}</td>
@@ -929,8 +1039,26 @@ function renderMonthlyTable() {
   body.innerHTML = html;
 }
 
-function updateMonthlyAdj(i, val) { state.monthlyAdj[i] = parseFloat(val) || 100; renderMonthlyTable(); updateScenario(); updateProfit(); }
-function resetMonthly() { state.forecast.forecast.forEach((_, i) => state.monthlyAdj[i] = 100); renderMonthlyTable(); updateScenario(); }
+function updateMonthlyAdj(i, val) {
+  state.monthlyAdj[i] = parseFloat(val) || 100;
+  updateStats();
+  renderMainChart();
+  renderMonthlyTable();
+  updateScenario();
+  updateProfit();
+  renderExecutiveSummary();
+  runMonteCarlo();
+}
+function resetMonthly() {
+  state.forecast.forecast.forEach((_, i) => state.monthlyAdj[i] = 100);
+  updateStats();
+  renderMainChart();
+  renderMonthlyTable();
+  updateScenario();
+  updateProfit();
+  renderExecutiveSummary();
+  runMonteCarlo();
+}
 
 function renderAlgoTable() {
   const body = document.getElementById('algo-body');
@@ -955,27 +1083,29 @@ function renderXAI() {
   const el = document.getElementById('xai-content');
   if (!state.forecast) return;
   const f = state.forecast;
-  const trendContrib = f.trend.slope * f.forecast.length;
-  const seasonContrib = f.seasonality.reduce((a,b) => a + Math.abs(b), 0) / 12 * f.totalForecast * 0.1;
-  const totalContrib = Math.abs(trendContrib) + seasonContrib + f.totalForecast * 0.2;
+  const m = getForecastMetrics();
+  const trendContrib = Math.abs(f.trend.slope * f.forecast.length);
+  const seasonContrib = f.seasonality.reduce((a,b) => a + Math.abs(b), 0) / 12 * m.adjustedTotal * 0.25;
+  const baseContrib = m.adjustedTotal * 0.65;
+  const totalContrib = trendContrib + seasonContrib + baseContrib;
   if (currentLang === 'ar') {
     el.innerHTML = `<div class="glass-light rounded-xl p-4 mb-3">
-      <div class="font-bold mb-2 text-purple-300">🔍 التفكيك الرياضي للتوقع (${fmt(f.totalForecast)} ${curr()})</div>
+      <div class="font-bold mb-2 text-purple-300">🔍 التفكيك الرياضي للتوقع (${fmt(m.adjustedTotal)} ${curr()})</div>
       <div class="space-y-2 text-sm">
-        <div class="flex justify-between"><span>📈 مساهمة الاتجاه العام:</span><span class="font-bold text-blue-400">${((Math.abs(trendContrib)/totalContrib)*100).toFixed(1)}%</span></div>
+        <div class="flex justify-between"><span>📊 المستوى الأساسي المستمر:</span><span class="font-bold text-emerald-400">${((baseContrib/totalContrib)*100).toFixed(1)}%</span></div>
+        <div class="flex justify-between"><span>📈 مساهمة الاتجاه العام:</span><span class="font-bold text-blue-400">${((trendContrib/totalContrib)*100).toFixed(1)}%</span></div>
         <div class="flex justify-between"><span>🌙 مساهمة الموسمية:</span><span class="font-bold text-purple-400">${((seasonContrib/totalContrib)*100).toFixed(1)}%</span></div>
-        <div class="flex justify-between"><span>📊 المستوى الأساسي:</span><span class="font-bold text-emerald-400">${((f.totalForecast*0.2/totalContrib)*100).toFixed(1)}%</span></div>
       </div></div>
-      <div class="text-gray-400 text-sm"><strong class="text-white">تفسير:</strong> التوقع يعكس ${f.trend.slope > 0 ? 'اتجاهاً صعودياً' : 'اتجاهاً تنازلياً'} بمعدل ${fmt(Math.abs(f.trend.slope))} ${curr()} شهرياً. النموذج الفائز <strong class="text-emerald-400">${f.best}</strong> حقق دقة ${f.accuracy.toFixed(1)}%.</div>`;
+      <div class="text-gray-400 text-sm"><strong class="text-white">تفسير:</strong> المتوسط الشهري المتوقع (${fmt(m.fcMonthlyAvg)} ${curr()}) يعكس ${m.isUpward ? 'نموّاً' : 'تراجعاً'} بنسبة <strong class="${m.isUpward ? 'text-emerald-400' : 'text-red-400'}">${m.growthVsRecentPct.toFixed(1)}%</strong> مقارنة بآخر ${m.fcMonths} شهور فعلية. النموذج الفائز <strong class="text-emerald-400">${f.best}</strong> بدقة ${f.accuracy.toFixed(1)}%.</div>`;
   } else {
     el.innerHTML = `<div class="glass-light rounded-xl p-4 mb-3">
-      <div class="font-bold mb-2 text-purple-300">🔍 Mathematical Breakdown (${fmt(f.totalForecast)} ${curr()})</div>
+      <div class="font-bold mb-2 text-purple-300">🔍 Mathematical Breakdown (${fmt(m.adjustedTotal)} ${curr()})</div>
       <div class="space-y-2 text-sm">
-        <div class="flex justify-between"><span>📈 Trend Contribution:</span><span class="font-bold text-blue-400">${((Math.abs(trendContrib)/totalContrib)*100).toFixed(1)}%</span></div>
+        <div class="flex justify-between"><span>📊 Core Baseline Level:</span><span class="font-bold text-emerald-400">${((baseContrib/totalContrib)*100).toFixed(1)}%</span></div>
+        <div class="flex justify-between"><span>📈 Trend Contribution:</span><span class="font-bold text-blue-400">${((trendContrib/totalContrib)*100).toFixed(1)}%</span></div>
         <div class="flex justify-between"><span>🌙 Seasonality:</span><span class="font-bold text-purple-400">${((seasonContrib/totalContrib)*100).toFixed(1)}%</span></div>
-        <div class="flex justify-between"><span>📊 Baseline:</span><span class="font-bold text-emerald-400">${((f.totalForecast*0.2/totalContrib)*100).toFixed(1)}%</span></div>
       </div></div>
-      <div class="text-gray-400 text-sm"><strong class="text-white">Interpretation:</strong> The forecast reflects a ${f.trend.slope > 0 ? 'upward' : 'downward'} trend at ${fmt(Math.abs(f.trend.slope))} ${curr()}/month. Winning model: <strong class="text-emerald-400">${f.best}</strong> with ${f.accuracy.toFixed(1)}% accuracy.</div>`;
+      <div class="text-gray-400 text-sm"><strong class="text-white">Interpretation:</strong> Expected monthly average (${fmt(m.fcMonthlyAvg)} ${curr()}) reflects a <strong class="${m.isUpward ? 'text-emerald-400' : 'text-red-400'}">${m.growthVsRecentPct.toFixed(1)}%</strong> change vs last ${m.fcMonths} actual months. Winning model: <strong class="text-emerald-400">${f.best}</strong> (${f.accuracy.toFixed(1)}% accuracy).</div>`;
   }
 }
 
@@ -987,7 +1117,7 @@ function updateScenario() {
   document.getElementById('sc-demand-val').textContent = (d*100).toFixed(0) + '%';
   document.getElementById('sc-price-val').textContent = (p*100).toFixed(0) + '%';
   document.getElementById('sc-external-val').textContent = (e*100).toFixed(0) + '%';
-  const base = state.forecast.forecast.reduce((a,b) => a + b.value, 0);
+  const base = getForecastMetrics().adjustedTotal;
   const factor = (1 + d) * (1 + p) * (1 + e * 0.3);
   const after = base * factor;
   const impact = after - base;
@@ -1012,29 +1142,37 @@ function updateProfit() {
   if (!state.forecast) return;
   const margin = parseFloat(document.getElementById('profit-margin').value) / 100 || 0.32;
   const leadTime = parseFloat(document.getElementById('lead-time').value) || 14;
-  const totalFc = state.forecast.forecast.reduce((a,b) => a + b.value * ((state.monthlyAdj[state.forecast.forecast.indexOf(b)]||100)/100), 0);
+  const totalFc = getForecastMetrics().adjustedTotal;
   const gp = totalFc * margin;
   const dailyDemand = totalFc / (state.forecast.forecast.length * 30);
-  const ss = dailyDemand * 1.28 * state.forecast.std / (state.forecast.mean || 1) * Math.sqrt(leadTime);
+  const cv = state.forecast.rmse / (state.forecast.mean || 1);
+  const ss = dailyDemand * 1.28 * cv * Math.sqrt(leadTime);
   const rop = dailyDemand * leadTime + ss;
   document.getElementById('gp-value').textContent = fmt(gp) + ' ' + curr();
-  document.getElementById('ss-value').textContent = fmt(ss);
-  document.getElementById('rop-value').textContent = fmt(rop);
+  document.getElementById('ss-value').textContent = fmt(ss) + ' ' + curr();
+  document.getElementById('rop-value').textContent = fmt(rop) + ' ' + curr();
+}
+
+function randNormal() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
 function runMonteCarlo() {
   if (!state.forecast) return;
   const ctx = document.getElementById('mcChart');
   if (state.charts.mc) state.charts.mc.destroy();
-  const base = state.forecast.forecast.reduce((a,b) => a + b.value, 0);
-  const volatility = state.forecast.std / (state.forecast.mean || 1);
+  const relErr = Math.min(0.4, state.forecast.rmse / (state.forecast.mean || 1));
   const paths = 2500;
   const results = [];
   for (let i = 0; i < paths; i++) {
     let pathSum = 0;
     for (let h = 0; h < state.forecast.forecast.length; h++) {
-      const noise = (Math.random() + Math.random() + Math.random() - 1.5) * volatility * state.forecast.forecast[h].value;
-      pathSum += state.forecast.forecast[h].value + noise;
+      const val = state.forecast.forecast[h].value * ((state.monthlyAdj[h] || 100) / 100);
+      const noise = randNormal() * relErr * val * (1 + h * 0.03);
+      pathSum += Math.max(0, val + noise);
     }
     results.push(pathSum);
   }
@@ -1053,7 +1191,7 @@ function runMonteCarlo() {
   } else document.getElementById('mc-prob').textContent = '—';
   const bins = 30;
   const min = results[0], max = results[results.length-1];
-  const binWidth = (max - min) / bins;
+  const binWidth = Math.max(1, (max - min) / bins);
   const hist = Array(bins).fill(0);
   results.forEach(r => { const idx = Math.min(bins - 1, Math.floor((r - min) / binWidth)); hist[idx]++; });
   const labels = hist.map((_, i) => fmt(min + i * binWidth));
@@ -1068,19 +1206,23 @@ function renderExecutiveSummary() {
   const el = document.getElementById('exec-summary');
   if (!state.forecast) return;
   const f = state.forecast;
-  const bestMonth = f.forecast.reduce((best, cur, i) => cur.value > best.v ? {v: cur.value, i} : best, {v: 0, i: 0});
-  const worstMonth = f.forecast.reduce((worst, cur, i) => cur.value < worst.v ? {v: cur.value, i} : worst, {v: Infinity, i: 0});
+  const m = getForecastMetrics();
+  const bestMonth = f.forecast.reduce((best, cur, i) => { const v = cur.value * ((state.monthlyAdj[i]||100)/100); return v > best.v ? {v, i} : best; }, {v: 0, i: 0});
+  const worstMonth = f.forecast.reduce((worst, cur, i) => { const v = cur.value * ((state.monthlyAdj[i]||100)/100); return v < worst.v ? {v, i} : worst; }, {v: Infinity, i: 0});
   const lastDate = f.monthly[f.monthly.length-1].date;
   const getMonthName = (i) => { const d = new Date(lastDate); d.setMonth(d.getMonth() + i + 1); return t('month_names')[d.getMonth()] + ' ' + d.getFullYear(); };
+  const lowAccNoteAr = f.accuracy < 75 ? `\n⚠️ تنبيه الموثوقية: دقة النموذج (${f.accuracy.toFixed(1)}%) تشير إلى تذبذب عالٍ في البيانات؛ يُنصح بالتخطيط ضمن نطاق مونت كارلو.` : '';
+  const lowAccNoteEn = f.accuracy < 75 ? `\n⚠️ Reliability Note: Model accuracy (${f.accuracy.toFixed(1)}%) indicates high data volatility; plan using the Monte Carlo range.` : '';
+
   if (currentLang === 'ar') {
-    el.textContent = `📊 الملخص التنفيذي\n━━━━━━━━━━━━━━━━━━━━━━━\n• إجمالي المبيعات التاريخية: ${fmt(f.totalHistorical)} ${curr()}\n• إجمالي التوقع للفترة القادمة: ${fmt(f.totalForecast)} ${curr()}\n• النمو المتوقع: ${((f.totalForecast / f.totalHistorical - 1) * 100).toFixed(1)}%\n• النموذج الفائز: ${f.best} بدقة ${f.accuracy.toFixed(1)}%\n\n🏆 أفضل شهر متوقع: ${getMonthName(bestMonth.i)} بـ ${fmt(bestMonth.v)} ${curr()}\n⚠️ أضعف شهر متوقع: ${getMonthName(worstMonth.i)} بـ ${fmt(worstMonth.v)} ${curr()}\n\n💡 التوصيات الاستراتيجية:\n1. ${f.trend.slope > 0 ? 'الاتجاه صعودي — استثمر في التوسع وزيادة الطاقة الإنتاجية.' : 'الاتجاه تنازلي — راجع الاستراتيجية وركّز على الحفاظ على الحصة السوقية.'}\n2. ركّز الجهود التسويقية في ${getMonthName(bestMonth.i)} لتحقيق أقصى عائد.\n3. جهّز مخزون الأمان (${fmt(parseFloat(document.getElementById('ss-value').textContent.replace(/[^\d.]/g,'')) || 0)} وحدة) قبل المواسم الذروية.\n4. راقب المتغير الخارجي (ARIMAX) وتأثره بالعوامل الاقتصادية.\n5. اعتمد السيناريو ${f.accuracy > 80 ? 'الواقعي' : 'المتحفظ'} في التخطيط المالي.`;
+    el.textContent = `📊 الملخص التنفيذي\n━━━━━━━━━━━━━━━━━━━━━━━\n• إجمالي المبيعات التاريخية (${m.histMonths} شهر): ${fmt(f.totalHistorical)} ${curr()}\n• إجمالي التوقع (${m.fcMonths} شهر): ${fmt(m.adjustedTotal)} ${curr()}\n• التغير مقارنة بآخر ${m.fcMonths} شهور فعلية: ${m.growthVsRecentPct >= 0 ? '+' : ''}${m.growthVsRecentPct.toFixed(1)}%\n• التغير مقارنة بالمتوسط التاريخي العام: ${m.growthVsAvgPct >= 0 ? '+' : ''}${m.growthVsAvgPct.toFixed(1)}%\n• النموذج الفائز: ${f.best} بدقة ${f.accuracy.toFixed(1)}%${lowAccNoteAr}\n\n🏆 أفضل شهر متوقع: ${getMonthName(bestMonth.i)} بـ ${fmt(bestMonth.v)} ${curr()}\n⚠️ أضعف شهر متوقع: ${getMonthName(worstMonth.i)} بـ ${fmt(worstMonth.v)} ${curr()}\n\n💡 التوصيات الاستراتيجية:\n1. ${m.isUpward ? 'الاتجاه صعودي — استثمر في التوسع وزيادة الطاقة الإنتاجية.' : 'الاتجاه متراجع مقارنة بالفترة الأخيرة — راجع التسعير وركّز على تنشيط الطلب والحفاظ على العملاء.'}\n2. ركّز الجهود التسويقية في ${getMonthName(bestMonth.i)} لتحقيق أقصى عائد.\n3. جهّز احتياطي مخزون الأمان (${document.getElementById('ss-value').textContent}) قبل أشهر الذروة.\n4. راقب المتغير الخارجي (ARIMAX) وتأثره بالعوامل السوقية.\n5. اعتمد السيناريو ${f.accuracy > 80 ? 'الواقعي' : 'المتحفظ'} في التخطيط المالي.`;
   } else {
-    el.textContent = `📊 Executive Summary\n━━━━━━━━━━━━━━━━━━━━━━━\n• Historical Total Sales: ${fmt(f.totalHistorical)} ${curr()}\n• Forecast for Next Period: ${fmt(f.totalForecast)} ${curr()}\n• Expected Growth: ${((f.totalForecast / f.totalHistorical - 1) * 100).toFixed(1)}%\n• Winning Model: ${f.best} with ${f.accuracy.toFixed(1)}% accuracy\n\n🏆 Best Month: ${getMonthName(bestMonth.i)} at ${fmt(bestMonth.v)} ${curr()}\n⚠️ Weakest Month: ${getMonthName(worstMonth.i)} at ${fmt(worstMonth.v)} ${curr()}\n\n💡 Strategic Recommendations:\n1. ${f.trend.slope > 0 ? 'Upward trend — invest in expansion and increase production capacity.' : 'Downward trend — review strategy and focus on maintaining market share.'}\n2. Focus marketing efforts in ${getMonthName(bestMonth.i)} for maximum ROI.\n3. Prepare safety stock (${fmt(parseFloat(document.getElementById('ss-value').textContent.replace(/[^\d.]/g,'')) || 0)} units) before peak seasons.\n4. Monitor the external variable (ARIMAX) and its sensitivity to economic factors.\n5. Adopt the ${f.accuracy > 80 ? 'realistic' : 'conservative'} scenario in financial planning.`;
+    el.textContent = `📊 Executive Summary\n━━━━━━━━━━━━━━━━━━━━━━━\n• Historical Total Sales (${m.histMonths} mos): ${fmt(f.totalHistorical)} ${curr()}\n• Total Forecast (${m.fcMonths} mos): ${fmt(m.adjustedTotal)} ${curr()}\n• Change vs Last ${m.fcMonths} Actual Months: ${m.growthVsRecentPct >= 0 ? '+' : ''}${m.growthVsRecentPct.toFixed(1)}%\n• Change vs Overall Historical Monthly Avg: ${m.growthVsAvgPct >= 0 ? '+' : ''}${m.growthVsAvgPct.toFixed(1)}%\n• Winning Model: ${f.best} with ${f.accuracy.toFixed(1)}% accuracy${lowAccNoteEn}\n\n🏆 Best Month: ${getMonthName(bestMonth.i)} at ${fmt(bestMonth.v)} ${curr()}\n⚠️ Weakest Month: ${getMonthName(worstMonth.i)} at ${fmt(worstMonth.v)} ${curr()}\n\n💡 Strategic Recommendations:\n1. ${m.isUpward ? 'Upward trend — invest in expansion and increase production capacity.' : 'Declining trend vs recent period — review pricing, stimulate demand, and focus on customer retention.'}\n2. Focus marketing efforts in ${getMonthName(bestMonth.i)} for maximum ROI.\n3. Prepare safety stock buffer (${document.getElementById('ss-value').textContent}) before peak months.\n4. Monitor the external variable (ARIMAX) and its sensitivity to market factors.\n5. Adopt the ${f.accuracy > 80 ? 'realistic' : 'conservative'} scenario in financial planning.`;
   }
 }
 
 function askQuestion(type) {
-  const questions = { best: currentLang === 'ar' ? 'ما أفضل شهر متوقع؟' : 'What is the best expected month?', stock: currentLang === 'ar' ? 'كم مخزون الأمان؟' : 'What is the safety stock?', risk: currentLang === 'ar' ? 'ما أبرز المخاطر؟' : 'What are the main risks?', ramadan: currentLang === 'ar' ? 'ما أثر رمضان؟' : 'What is Ramadan impact?' };
+  const questions = { best: currentLang === 'ar' ? 'ما أفضل شهر متوقع؟' : 'What is the best expected month?', stock: currentLang === 'ar' ? 'كم مخزون الأمان؟' : 'What is the safety stock?', risk: currentLang === 'ar' ? 'ما أبرز المخاطر؟' : 'What are the main risks?', ramadan: currentLang === 'ar' ? 'ما الأثر الموسمي؟' : 'What is the seasonal impact?' };
   document.getElementById('chat-input').value = questions[type];
   sendChat();
 }
@@ -1096,79 +1238,83 @@ function sendChat() {
     const answer = generateAnswer(q);
     msgs.innerHTML += `<div class="rounded-xl p-3 text-sm bg-gradient-to-br from-purple-500/10 to-blue-500/10 border border-purple-500/20"><div class="text-xs text-purple-300 mb-1">🤖 ${currentLang === 'ar' ? 'المستشار الذكي' : 'AI Advisor'}</div>${answer}</div>`;
     msgs.scrollTop = msgs.scrollHeight;
-  }, 500);
+  }, 400);
 }
 
 function generateAnswer(q) {
   if (!state.forecast) return currentLang === 'ar' ? 'قم بتشغيل التحليل أولاً.' : 'Run the analysis first.';
   const f = state.forecast;
+  const m = getForecastMetrics();
   const low = q.toLowerCase();
   if (/best|أفضل|top/.test(low)) {
-    const best = f.forecast.reduce((b, c, i) => c.value > b.v ? {v:c.v, i} : b, {v:0, i:0});
+    const best = f.forecast.reduce((b, c, i) => { const v = c.value * ((state.monthlyAdj[i]||100)/100); return v > b.v ? {v, i} : b; }, {v:0, i:0});
     const d = new Date(f.monthly[f.monthly.length-1].date); d.setMonth(d.getMonth() + best.i + 1);
     return currentLang === 'ar' ? `أفضل شهر متوقع هو <strong class="text-emerald-400">${t('month_names')[d.getMonth()]} ${d.getFullYear()}</strong> بمبيعات <strong>${fmt(best.v)} ${curr()}</strong>.` : `Best month is <strong class="text-emerald-400">${t('month_names')[d.getMonth()]} ${d.getFullYear()}</strong> with <strong>${fmt(best.v)} ${curr()}</strong> sales.`;
   }
   if (/stock|مخزون|safety|أمان/.test(low)) {
     const ss = document.getElementById('ss-value').textContent;
     const rop = document.getElementById('rop-value').textContent;
-    return currentLang === 'ar' ? `مخزون الأمان (P90): <strong class="text-emerald-400">${ss}</strong> وحدة. نقطة إعادة الطلب: <strong class="text-emerald-400">${rop}</strong> وحدة.` : `Safety Stock (P90): <strong class="text-emerald-400">${ss}</strong> units. Reorder Point: <strong class="text-emerald-400">${rop}</strong> units.`;
+    return currentLang === 'ar' ? `مخزون الأمان التقديري (P90): <strong class="text-emerald-400">${ss}</strong>. نقطة إعادة الطلب: <strong class="text-emerald-400">${rop}</strong>.` : `Estimated Safety Stock (P90): <strong class="text-emerald-400">${ss}</strong>. Reorder Point: <strong class="text-emerald-400">${rop}</strong>.`;
   }
   if (/risk|مخاطر|prob|احتمال/.test(low)) {
     const p10 = document.getElementById('mc-p10').textContent;
     return currentLang === 'ar' ? `الحد المتحفظ (P10): <strong class="text-yellow-400">${p10}</strong>. هذا يعني أن هناك 90% احتمالية ألا تقل المبيعات عن هذا الرقم.` : `Conservative bound (P10): <strong class="text-yellow-400">${p10}</strong>. There's a 90% chance sales won't fall below this.`;
   }
-  if (/ramadan|رمضان|eid|عيد/.test(low)) {
-    const ramadanMonths = f.seasonality.map((s,i) => ({m:i, s})).filter(x => x.m === 2 || x.m === 3);
-    return currentLang === 'ar' ? `تأثير رمضان والأعياد يظهر في ارتفاع الموسمية بنسبة <strong class="text-emerald-400">+${(ramadanMonths[0]?.s * 100 || 0).toFixed(1)}%</strong> في ${t('month_names')[2]} و<strong class="text-emerald-400">+${(ramadanMonths[1]?.s * 100 || 0).toFixed(1)}%</strong> في ${t('month_names')[3]}.` : `Ramadan impact shows +<strong class="text-emerald-400">${(ramadanMonths[0]?.s * 100 || 0).toFixed(1)}%</strong> seasonality in ${t('month_names')[2]} and +<strong class="text-emerald-400">${(ramadanMonths[1]?.s * 100 || 0).toFixed(1)}%</strong> in ${t('month_names')[3]}.`;
+  if (/ramadan|رمضان|eid|عيد|season|موسم/.test(low)) {
+    const maxIdx = f.seasonality.reduce((bi, val, idx, arr) => val > arr[bi] ? idx : bi, 0);
+    const maxVal = (f.seasonality[maxIdx] * 100).toFixed(1);
+    return currentLang === 'ar' ? `أعلى ذروة موسمية تاريخية تظهر في شهر <strong class="text-emerald-400">${t('month_names')[maxIdx]}</strong> بارتفاع <strong>+${maxVal}%</strong> عن المتوسط العام.` : `Highest historical seasonal peak is in <strong class="text-emerald-400">${t('month_names')[maxIdx]}</strong> at <strong>+${maxVal}%</strong> above average.`;
   }
-  return currentLang === 'ar' ? `إجمالي المتوقع: <strong>${fmt(f.totalForecast)} ${curr()}</strong>. النموذج: <strong>${f.best}</strong> (دقة ${f.accuracy.toFixed(1)}%).` : `Total forecast: <strong>${fmt(f.totalForecast)} ${curr()}</strong>. Model: <strong>${f.best}</strong> (${f.accuracy.toFixed(1)}% accuracy).`;
+  return currentLang === 'ar' ? `إجمالي المتوقع: <strong>${fmt(m.adjustedTotal)} ${curr()}</strong>. النموذج: <strong>${f.best}</strong> (دقة ${f.accuracy.toFixed(1)}%).` : `Total forecast: <strong>${fmt(m.adjustedTotal)} ${curr()}</strong>. Model: <strong>${f.best}</strong> (${f.accuracy.toFixed(1)}% accuracy).`;
 }
 
-/* ==================== PDF EXPORT — FIXED with html2canvas ==================== */
 function togglePdfMenu() { document.getElementById('pdf-menu').classList.toggle('hidden'); }
 document.addEventListener('click', e => { if (!e.target.closest('#pdf-menu') && !e.target.closest('[onclick*="togglePdfMenu"]')) document.getElementById('pdf-menu').classList.add('hidden'); });
 
 async function exportPDF(lang) {
-  if (!state.forecast) { alert(currentLang === 'ar' ? 'قم بتشغيل التحليل أولاً' : 'Run analysis first'); return; }
-  
+  if (!state.forecast) { notify(currentLang === 'ar' ? 'قم بتشغيل التحليل أولاً' : 'Run analysis first'); return; }
+
   const f = state.forecast;
+  const m = getForecastMetrics();
   const isAr = lang === 'ar';
   const companyName = document.getElementById('company-name').value || (isAr ? 'شركتي' : 'My Company');
   const dateStr = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US');
   const margin = parseFloat(document.getElementById('profit-margin').value) / 100 || 0.32;
-  const leadTime = parseFloat(document.getElementById('lead-time').value) || 14;
-  
-  // Build HTML report
+  const lowAccBanner = f.accuracy < 75 ? `
+    <div style="background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 16px;">
+      <strong>${isAr ? 'تنبيه الموثوقية:' : 'Reliability Note:'}</strong>
+      ${isAr ? `دقة النموذج الفائز (${f.accuracy.toFixed(1)}%) تعكس تذبذباً عالياً في البيانات التاريخية؛ يُوصى بالاعتماد على نطاق مونت كارلو (P10 - P90) عند وضع الموازنات.` : `Winning model accuracy (${f.accuracy.toFixed(1)}%) reflects high historical volatility; rely on the Monte Carlo range (P10 - P90) for budgeting.`}
+    </div>` : '';
+
   const reportHTML = `
     <div style="width: 800px; padding: 40px; background: white; color: #1a1a1a; font-family: 'Cairo', 'Inter', sans-serif; direction: ${isAr ? 'rtl' : 'ltr'}; text-align: ${isAr ? 'right' : 'left'};">
-      <!-- Header -->
-      <div style="background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 30px; border-radius: 12px; color: white; margin-bottom: 24px;">
+      <div style="background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 30px; border-radius: 12px; color: white; margin-bottom: 20px;">
         <h1 style="font-size: 28px; margin: 0 0 8px 0; font-weight: bold;">${isAr ? 'تقرير التنبؤ التنفيذي' : 'Executive Forecast Report'}</h1>
         <div style="font-size: 14px; opacity: 0.9;">${companyName} — ${dateStr}</div>
       </div>
-      
-      <!-- Summary -->
+
+      ${lowAccBanner}
+
       <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-right: ${isAr ? '4px' : '0'} solid #8b5cf6; border-left: ${!isAr ? '4px' : '0'} solid #8b5cf6;">
         <h2 style="font-size: 20px; margin: 0 0 12px 0; color: #1e293b;">${isAr ? '📊 الملخص التنفيذي' : '📊 Executive Summary'}</h2>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
-          <div><strong>${isAr ? 'إجمالي المبيعات التاريخية:' : 'Historical Total:'}</strong> ${fmt(f.totalHistorical)} ${curr()}</div>
-          <div><strong>${isAr ? 'إجمالي التوقع:' : 'Total Forecast:'}</strong> ${fmt(f.totalForecast)} ${curr()}</div>
-          <div><strong>${isAr ? 'النمو المتوقع:' : 'Expected Growth:'}</strong> ${((f.totalForecast / f.totalHistorical - 1) * 100).toFixed(1)}%</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+          <div><strong>${isAr ? `إجمالي المبيعات التاريخية (${m.histMonths} شهر):` : `Historical Total (${m.histMonths} mos):`}</strong> ${fmt(f.totalHistorical)} ${curr()}</div>
+          <div><strong>${isAr ? `إجمالي التوقع (${m.fcMonths} شهر):` : `Total Forecast (${m.fcMonths} mos):`}</strong> ${fmt(m.adjustedTotal)} ${curr()}</div>
+          <div><strong>${isAr ? `التغير vs آخر ${m.fcMonths} شهور فعلية:` : `Change vs Last ${m.fcMonths} Actuals:`}</strong> ${m.growthVsRecentPct >= 0 ? '+' : ''}${m.growthVsRecentPct.toFixed(1)}%</div>
           <div><strong>${isAr ? 'النموذج الفائز:' : 'Winning Model:'}</strong> ${f.best} (${f.accuracy.toFixed(1)}%)</div>
         </div>
       </div>
-      
-      <!-- Monthly Table -->
+
       <div style="margin-bottom: 20px;">
         <h2 style="font-size: 20px; margin: 0 0 12px 0; color: #1e293b;">${isAr ? '📅 جدول التوقعات الشهري' : '📅 Monthly Forecast Table'}</h2>
         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
           <thead>
             <tr style="background: #8b5cf6; color: white;">
               <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'الشهر' : 'Month'}</th>
-              <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'الموسم' : 'Season'}</th>
+              <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'الفترة' : 'Period'}</th>
               <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'المبيعات' : 'Sales'}</th>
               <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'الربح' : 'Profit'}</th>
-              <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'النطاق' : 'Range'}</th>
+              <th style="padding: 10px; text-align: ${isAr ? 'right' : 'left'};">${isAr ? 'النطاق (P10 / P90)' : 'Range (P10 / P90)'}</th>
             </tr>
           </thead>
           <tbody>
@@ -1177,8 +1323,9 @@ async function exportPDF(lang) {
               const adj = (state.monthlyAdj[i] || 100) / 100;
               const v = fc.value * adj;
               const bg = i % 2 === 0 ? '#f8fafc' : 'white';
+              const monthNames = I18N[lang].month_names;
               return `<tr style="background: ${bg};">
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${t('month_names')[d.getMonth()]} ${d.getFullYear()}</td>
+                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${monthNames[d.getMonth()]} ${d.getFullYear()}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; color: #6b7280;">${getSeasonLabel(d.getMonth(), lang)}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold; color: #3b82f6;">${fmt(v)} ${curr()}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; color: #10b981;">${fmt(v * margin)}</td>
@@ -1188,8 +1335,7 @@ async function exportPDF(lang) {
           </tbody>
         </table>
       </div>
-      
-      <!-- Monte Carlo Stats -->
+
       <div style="background: #f0fdf4; padding: 16px; border-radius: 10px; margin-bottom: 20px; border-right: ${isAr ? '4px' : '0'} solid #10b981; border-left: ${!isAr ? '4px' : '0'} solid #10b981;">
         <h2 style="font-size: 18px; margin: 0 0 10px 0; color: #1e293b;">${isAr ? '🎲 إحصائيات مونت كارلو' : '🎲 Monte Carlo Statistics'}</h2>
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 14px;">
@@ -1198,45 +1344,40 @@ async function exportPDF(lang) {
           <div><strong>${isAr ? 'المتفائل (P90):' : 'Optimistic (P90):'}</strong> ${document.getElementById('mc-p90').textContent}</div>
         </div>
       </div>
-      
-      <!-- Profitability -->
+
       <div style="background: #fef3c7; padding: 16px; border-radius: 10px; margin-bottom: 20px; border-right: ${isAr ? '4px' : '0'} solid #f59e0b; border-left: ${!isAr ? '4px' : '0'} solid #f59e0b;">
-        <h2 style="font-size: 18px; margin: 0 0 10px 0; color: #1e293b;">${isAr ? '💰 الربحية والمخزون' : '💰 Profitability & Inventory'}</h2>
+        <h2 style="font-size: 18px; margin: 0 0 10px 0; color: #1e293b;">${isAr ? '💰 الربحية والمخزون (تقديري بالقيمة)' : '💰 Profitability & Inventory (Value Estimate)'}</h2>
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 14px;">
           <div><strong>${isAr ? 'مجمل الربح:' : 'Gross Profit:'}</strong> ${document.getElementById('gp-value').textContent}</div>
           <div><strong>${isAr ? 'مخزون الأمان:' : 'Safety Stock:'}</strong> ${document.getElementById('ss-value').textContent}</div>
           <div><strong>${isAr ? 'نقطة إعادة الطلب:' : 'Reorder Point:'}</strong> ${document.getElementById('rop-value').textContent}</div>
         </div>
       </div>
-      
-      <!-- Recommendations -->
+
       <div style="background: #eff6ff; padding: 16px; border-radius: 10px; border-right: ${isAr ? '4px' : '0'} solid #3b82f6; border-left: ${!isAr ? '4px' : '0'} solid #3b82f6;">
         <h2 style="font-size: 18px; margin: 0 0 10px 0; color: #1e293b;">${isAr ? '💡 التوصيات الاستراتيجية' : '💡 Strategic Recommendations'}</h2>
         <ol style="margin: 0; padding-${isAr ? 'right' : 'left'}: 20px; font-size: 14px; line-height: 1.8;">
-          ${f.trend.slope > 0 
+          ${m.isUpward
             ? (isAr ? `<li>الاتجاه صعودي — استثمر في التوسع وزيادة الطاقة الإنتاجية.</li><li>ركّز الجهود التسويقية في أشهر الذروة لتحقيق أقصى عائد.</li><li>جهّز مخزون الأمان قبل المواسم الذروية.</li><li>راقب المتغير الخارجي (ARIMAX) وتأثره بالعوامل الاقتصادية.</li>` : `<li>Upward trend — invest in expansion and increase production capacity.</li><li>Focus marketing efforts in peak months for maximum ROI.</li><li>Prepare safety stock before peak seasons.</li><li>Monitor the external variable (ARIMAX) and its sensitivity to economic factors.</li>`)
-            : (isAr ? `<li>الاتجاه تنازلي — راجع الاستراتيجية وركّز على الحفاظ على الحصة السوقية.</li><li>قلل المخزون الراكد وحسّن دوران المخزون.</li><li>ركّز على العملاء الحاليين وبرامج الولاء.</li><li>راجع التسعير والعروض الترويجية.</li>` : `<li>Downward trend — review strategy and focus on maintaining market share.</li><li>Reduce slow-moving inventory and improve turnover.</li><li>Focus on existing customers and loyalty programs.</li><li>Review pricing and promotional offers.</li>`)
+            : (isAr ? `<li>الاتجاه متراجع مقارنة بالفترة الأخيرة — راجع التسعير وركّز على تنشيط الطلب والحفاظ على الحصة السوقية.</li><li>قلل المخزون الراكد وحسّن دوران رأس المال العامل.</li><li>ركّز على العملاء الحاليين وبرامج الولاء لزيادة تكرار الشراء.</li><li>اعتمد السيناريو المتحفظ في التخطيط المالي لحين تحسن المؤشرات.</li>` : `<li>Declining trend vs recent period — review pricing, stimulate demand, and protect market share.</li><li>Reduce slow-moving inventory and improve working capital turnover.</li><li>Focus on existing customers and loyalty programs to boost repeat orders.</li><li>Adopt the conservative scenario for financial budgeting until indicators improve.</li>`)
           }
         </ol>
       </div>
-      
-      <!-- Footer -->
+
       <div style="margin-top: 30px; padding-top: 16px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 11px; color: #6b7280;">
         ${isAr ? 'تم إنشاء هذا التقرير بواسطة توقّع AI Pro — Ahmed Roshdy' : 'Generated by Predict AI Pro — Ahmed Roshdy'}
       </div>
     </div>
   `;
-  
-  // Create hidden container
+
   const container = document.createElement('div');
   container.style.cssText = 'position: fixed; left: -9999px; top: 0; z-index: -1;';
   container.innerHTML = reportHTML;
   document.body.appendChild(container);
-  
-  // Wait for fonts
+
   await document.fonts.ready;
   await new Promise(r => setTimeout(r, 300));
-  
+
   try {
     const canvas = await html2canvas(container.firstElementChild, {
       scale: 2,
@@ -1245,35 +1386,36 @@ async function exportPDF(lang) {
       logging: false,
       windowWidth: 800
     });
-    
+
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    
+
     const pdfWidth = 210;
     const pdfHeight = 297;
     const imgWidth = canvas.width;
     const imgHeight = canvas.height;
     const ratio = pdfWidth / imgWidth;
     const scaledHeight = imgHeight * ratio;
-    
+
     let heightLeft = scaledHeight;
     let position = 0;
-    
+
     pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, scaledHeight);
     heightLeft -= pdfHeight;
-    
+
     while (heightLeft > 0) {
       position = heightLeft - scaledHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, scaledHeight);
       heightLeft -= pdfHeight;
     }
-    
+
     pdf.save(`${isAr ? 'تقرير_توقع' : 'Forecast_Report'}_${Date.now()}.pdf`);
+    notify(isAr ? 'تم تصدير تقرير PDF بنجاح' : 'PDF exported successfully');
   } catch (err) {
     console.error(err);
-    alert((isAr ? 'خطأ في إنشاء PDF: ' : 'PDF error: ') + err.message);
+    notify((isAr ? 'خطأ في إنشاء PDF: ' : 'PDF error: ') + err.message);
   } finally {
     document.body.removeChild(container);
     document.getElementById('pdf-menu').classList.add('hidden');
@@ -1281,7 +1423,7 @@ async function exportPDF(lang) {
 }
 
 function exportExcel() {
-  if (!state.forecast) { alert(currentLang === 'ar' ? 'قم بتشغيل التحليل أولاً' : 'Run analysis first'); return; }
+  if (!state.forecast) { notify(currentLang === 'ar' ? 'قم بتشغيل التحليل أولاً' : 'Run analysis first'); return; }
   const f = state.forecast;
   const margin = parseFloat(document.getElementById('profit-margin').value) / 100 || 0.32;
   const monthlyData = f.forecast.map((fc, i) => {
@@ -1290,7 +1432,7 @@ function exportExcel() {
     const v = fc.value * adj;
     return {
       [currentLang === 'ar' ? 'الشهر' : 'Month']: t('month_names')[d.getMonth()] + ' ' + d.getFullYear(),
-      [currentLang === 'ar' ? 'الموسم' : 'Season']: getSeasonLabel(d.getMonth(), currentLang),
+      [currentLang === 'ar' ? 'الفترة' : 'Period']: getSeasonLabel(d.getMonth(), currentLang),
       [currentLang === 'ar' ? 'المبيعات المتوقعة' : 'Forecast Sales']: Math.round(v),
       [currentLang === 'ar' ? 'مجمل الربح' : 'Gross Profit']: Math.round(v * margin),
       [currentLang === 'ar' ? 'الحد الأدنى' : 'Lower']: Math.round(fc.lower * adj),
@@ -1319,7 +1461,7 @@ function switchTab(name) {
 
 function copySummary() {
   const txt = document.getElementById('exec-summary').textContent;
-  navigator.clipboard.writeText(txt).then(() => alert(currentLang === 'ar' ? 'تم النسخ ✓' : 'Copied ✓'));
+  navigator.clipboard.writeText(txt).then(() => notify(currentLang === 'ar' ? 'تم النسخ ✓' : 'Copied ✓'));
 }
 
 setLang('ar');
